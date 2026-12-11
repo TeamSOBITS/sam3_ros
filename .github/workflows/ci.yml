@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [jazzy-devel]
+    paths-ignore: ['**.md', 'imgs/**', 'docs/**', 'LICENSE']
+  pull_request:
+    branches: [jazzy-devel]
+    paths-ignore: ['**.md', 'imgs/**', 'docs/**', 'LICENSE']
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    uses: TeamSOBITS/.github/.github/workflows/ros2-ci.yml@main
+    with:
+      extra_repos: |
+        TeamSOBITS/sobits_interfaces
+        TeamSOBITS/image_to_position
+      verify_files: |
+        install/sam3_ros/share/sam3_ros/launch/sam3.launch.py
+        install/sam3_ros/lib/sam3_ros/sam3_node
+      lint_strict: true
