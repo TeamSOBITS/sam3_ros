@@ -1,95 +1,26 @@
-# CI for sam3_ros (ROS 2 Jazzy)
-#
-# Cost: $0. This repo is public and every job runs on a standard
-# GitHub-hosted runner (ubuntu-24.04), which GitHub does not bill.
-# Do NOT switch `runs-on` to a "larger runner" (GPU / many cores): those are billed.
-#
-# What it checks:
-#   build : the package and its SOBITS dependencies build with colcon
-#   lint  : the ament linters in test/ (flake8, pep257, copyright)
-#
-# What it does NOT do: install torch/ultralytics or run SAM 3 itself.
-# There is no GPU and no weight file on the runner, so model inference stays a local test.
-
 name: CI
 
 on:
-  pull_request:
   push:
     branches: [jazzy-devel]
-  workflow_dispatch:   # lets you start a run by hand from the Actions tab
+    paths-ignore: ['**.md', 'imgs/**', 'docs/**', 'LICENSE']
+  pull_request:
+    branches: [jazzy-devel]
+    paths-ignore: ['**.md', 'imgs/**', 'docs/**', 'LICENSE']
+  workflow_dispatch:
 
-# A new push to the same PR cancels the old, still-running check
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-permissions:
-  contents: read
-
-env:
-  ROS_DISTRO: jazzy
-
 jobs:
-  build:
-    runs-on: ubuntu-24.04
-    container: ros:jazzy-ros-base   # official image: ROS 2 Jazzy already installed
-    timeout-minutes: 30
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - name: Check out sam3_ros
-        uses: actions/checkout@v4
-        with:
-          path: ws/src/sam3_ros
-
-      - name: Check out SOBITS dependencies
-        run: |
-          cd ws/src
-          git clone --depth 1 -b ${ROS_DISTRO}-devel https://github.com/TeamSOBITS/sobits_interfaces.git
-          git clone --depth 1 -b ${ROS_DISTRO}-devel https://github.com/TeamSOBITS/image_to_position.git
-
-      - name: Install dependencies with rosdep
-        run: |
-          apt-get update
-          rosdep update --rosdistro ${ROS_DISTRO}
-          cd ws
-          rosdep install --from-paths src --ignore-src -y --rosdistro ${ROS_DISTRO}
-
-      - name: Build
-        run: |
-          source /opt/ros/${ROS_DISTRO}/setup.bash
-          cd ws
-          colcon build --event-handlers console_direct+
-
-      - name: Check that launch file and entry point are installed
-        run: |
-          cd ws
-          test -f install/sam3_ros/share/sam3_ros/launch/sam3.launch.py
-          test -f install/sam3_ros/lib/sam3_ros/sam3_node
-
-  lint:
-    runs-on: ubuntu-24.04
-    container: ros:jazzy-ros-base
-    timeout-minutes: 15
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - name: Check out sam3_ros
-        uses: actions/checkout@v4
-        with:
-          path: ws/src/sam3_ros
-
-      - name: Install linters
-        run: |
-          apt-get update
-          apt-get install -y ros-${ROS_DISTRO}-ament-flake8 ros-${ROS_DISTRO}-ament-pep257 \
-            ros-${ROS_DISTRO}-ament-copyright python3-pytest
-
-      - name: Run tests in test/
-        run: |
-          source /opt/ros/${ROS_DISTRO}/setup.bash
-          cd ws/src/sam3_ros
-          python3 -m pytest test/ -v
+  ci:
+    uses: TeamSOBITS/.github/.github/workflows/ros2-ci.yml@main
+    with:
+      extra_repos: |
+        TeamSOBITS/sobits_interfaces
+        TeamSOBITS/image_to_position
+      verify_files: |
+        install/sam3_ros/share/sam3_ros/launch/sam3.launch.py
+        install/sam3_ros/lib/sam3_ros/sam3_node
+      lint_strict: true
