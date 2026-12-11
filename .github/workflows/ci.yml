@@ -3,10 +3,10 @@ name: CI
 on:
   push:
     branches: [jazzy-devel]
-    paths-ignore: ['**.md', 'imgs/**', 'docs/**', 'LICENSE']
+    paths-ignore: ['**.md', '**.png', '**.jpg', '**.jpeg', '**.gif', '**.svg', 'imgs/**', 'docs/**', 'LICENSE']
   pull_request:
     branches: [jazzy-devel]
-    paths-ignore: ['**.md', 'imgs/**', 'docs/**', 'LICENSE']
+    paths-ignore: ['**.md', '**.png', '**.jpg', '**.jpeg', '**.gif', '**.svg', 'imgs/**', 'docs/**', 'LICENSE']
   workflow_dispatch:
 
 concurrency:
@@ -14,8 +14,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  ci:
-    uses: TeamSOBITS/.github/.github/workflows/ros2-ci.yml@main
+  build-test:
+    uses: TeamSOBITS/.github/.github/workflows/ros2-build-test.yml@main
     with:
       extra_repos: |
         TeamSOBITS/sobits_interfaces
@@ -23,4 +23,6 @@ jobs:
       verify_files: |
         install/sam3_ros/share/sam3_ros/launch/sam3.launch.py
         install/sam3_ros/lib/sam3_ros/sam3_node
-      lint_strict: true
+
+  lint:
+    uses: TeamSOBITS/.github/.github/workflows/ros2-lint.yml@main
