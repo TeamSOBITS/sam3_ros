@@ -60,7 +60,7 @@ def generate_launch_description():
         ),
         DeclareLaunchArgument(
             "positioning_detection_mode_object",
-            description="Select the 3D Pose Detection mode. Choose of ['point_cloud', 'fast_point', 'depth_image']",
+            description="Select the 3D Pose Detection mode. Choose of ['point_cloud', 'depth_image', 'point_cloud_fast', 'depth_image_fast']",
             default_value="point_cloud",
         ),
         DeclareLaunchArgument(
